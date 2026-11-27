@@ -1,0 +1,25 @@
+{
+  "targetPillars": 10,
+  "history": [
+    {
+      "setBy": "SYSTEM",
+      "target": 1,
+      "timestamp": "2026-11-04T15:30:00.000Z"
+    },
+    {
+      "setBy": "mo",
+      "target": 3,
+      "timestamp": "2026-11-04T15:46:15.961Z"
+    },
+    {
+      "setBy": "mo",
+      "target": 10,
+      "timestamp": "2026-11-04T15:46:30.239Z"
+    },
+    {
+      "setBy": "mo",
+      "target": 10,
+      "timestamp": "2026-11-04T15:56:17.264Z"
+    }
+  ]
+}

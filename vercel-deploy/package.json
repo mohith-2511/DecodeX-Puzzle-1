@@ -1,0 +1,7 @@
+{
+  "name": "decodex-ctf",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DecodeX Flappy Bird CTF - Vercel deployment",
+  "engines": { "node": "22.x" }
+}

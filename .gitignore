@@ -1,0 +1,21 @@
+# Binaries
+cloudflared.exe
+
+# SQLite database and state
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Dependencies & caches
+node_modules/
+cache/
+__pycache__/
+*.pyc
+
+# OS generated
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store

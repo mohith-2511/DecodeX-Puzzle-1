@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Flappy Bird - DecodeX</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="game-container" id="gameContainer">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Invisible blocking DOM element for Stage 2 (Findable in DevTools) -->
+    <div id="pipe-guard"></div>
+
+    <!-- Top HUD Bar -->
+    <header id="hud" class="hud">
+      <div class="hud-left">
+        <div class="hud-stat" id="teamStat">
+          <span class="hud-label">TEAM</span>
+          <span id="currentTeamDisplay" class="hud-val team-name">---</span>
+          <button id="switchTeamBtn" class="pill-btn" title="Switch Team">LOGOUT</button>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">PILLAR</span>
+          <span id="scoreDisplay" class="hud-val">0</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <span class="brand-tag">DECODEX</span>
+      </div>
+
+      <div class="hud-right">
+        <button id="pauseBtn" class="pill-btn pause-hud-btn" title="Pause Game [P / ESC]">⏸ PAUSE [P]</button>
+        <button id="soundToggle" class="icon-btn" title="Toggle Sound [M]">🔊</button>
+        <button id="fullscreenToggle" class="icon-btn" title="Toggle Fullscreen [F]">⛶</button>
+      </div>
+    </header>
+
+    <!-- Countdown Overlay (3 - 2 - 1) -->
+    <div id="countdownOverlay" class="countdown-overlay hidden">
+      <div id="countdownNumber" class="countdown-text">3</div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginScreen" class="overlay">
+      <div class="panel login-panel">
+        <h1 class="pixel-text title login-title">DECODEX ACCESS</h1>
+        <p class="pixel-text subtitle">ENTER TEAM CREDENTIALS</p>
+
+        <form id="loginForm" class="login-form" autocomplete="off" onsubmit="return false;">
+          <div class="input-group">
+            <label class="pixel-text input-label" for="teamInput">TEAM NAME</label>
+            <input type="text" id="teamInput" class="pixel-input" placeholder="Team name" maxlength="32" required autofocus>
+          </div>
+
+          <div class="input-group">
+            <label class="pixel-text input-label" for="passInput">PASSWORD</label>
+            <input type="password" id="passInput" class="pixel-input" placeholder="Password" required>
+          </div>
+
+          <div id="loginError" class="pixel-text error-msg hidden"></div>
+
+          <button type="submit" id="submitLoginBtn" class="pixel-btn login-submit-btn">ENTER ARENA</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Start / Ready Screen -->
+    <div id="startScreen" class="overlay hidden">
+      <div class="panel">
+        <h1 class="pixel-text title">FLAPPY BIRD</h1>
+        <div class="pixel-text subtitle">DECODEX ARENA</div>
+
+        <div class="instructions-card">
+          <div class="team-greeting">Squad: <span id="welcomeTeamName" class="highlight-team">---</span></div>
+          <div class="key-hints">
+            <div class="key-pill"><span class="key-badge">SPACE</span> or <span class="key-badge">▲</span> / <span class="key-badge">CLICK</span> to Flap</div>
+            <div class="key-pill"><span class="key-badge">P</span> or <span class="key-badge">ESC</span> Pause &bull; <span class="key-badge">F</span> Fullscreen</div>
+          </div>
+        </div>
+
+        <button id="startBtn" class="pixel-btn">START FLIGHT</button>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pauseScreen" class="overlay hidden">
+      <div class="panel pause-panel">
+        <h2 class="pixel-text pause-title">PAUSED</h2>
+        <p class="pixel-text resume-hint">Press [P] or click below to resume</p>
+        <div class="pause-actions">
+          <button id="resumeBtn" class="pixel-btn">RESUME [P / ESC]</button>
+          <button id="pauseRestartBtn" class="pixel-btn secondary-btn">RESTART RUN</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Screen (Death before clearing G) -->
+    <div id="gameOverScreen" class="overlay hidden">
+      <div class="panel">
+        <h2 class="pixel-text game-over-title">CRASHED</h2>
+        <div class="score-board">
+          <div class="score-row">
+            <span class="pixel-text label">PILLARS CLEARED</span>
+            <span id="finalScore" class="pixel-text val">0</span>
+          </div>
+        </div>
+        <button id="restartBtn" class="pixel-btn">RETRY</button>
+      </div>
+    </div>
+
+    <!-- Stage 3 Goal Cleared Prompt Modal -->
+    <div id="goalPromptModal" class="overlay hidden">
+      <div class="panel goal-panel">
+        <h2 class="pixel-text goal-title">🏁 GOAL CLEARED!</h2>
+        <p class="prompt-question">How many times did you flap on this run, from the countdown to here?</p>
+
+        <div id="flapPromptForm" class="prompt-form">
+          <div class="prompt-input-row">
+            <input type="number" id="inputFlapCount" class="pixel-input" placeholder="Flap count" min="0" autocomplete="off" autofocus>
+            <button id="btnSubmitFlaps" class="pixel-btn">VERIFY</button>
+          </div>
+          <div id="flapPromptError" class="pixel-text error-msg hidden"></div>
+        </div>
+
+        <!-- Unlocked downloads (Stage 3 -> Stage 4) -->
+        <div id="downloadsSection" class="downloads-section hidden">
+          <hr class="panel-divider">
+          <p class="pixel-text section-title">TELEMETRY LOGS UNLOCKED</p>
+          <div class="downloads-row">
+            <a id="linkReplay" href="/downloads/replay.csv" class="pixel-btn download-btn" download>replay.csv</a>
+            <a id="linkTelemetry" href="/downloads/telemetry.csv" class="pixel-btn download-btn" download>telemetry.csv</a>
+          </div>
+
+          <!-- Stage 4 Phrase Input -->
+          <div class="phrase-section">
+            <label class="pixel-text input-label" for="inputPhrase">ENTER DECODED PHRASE:</label>
+            <div class="prompt-input-row">
+              <input type="text" id="inputPhrase" class="pixel-input" placeholder="Secret phrase" autocomplete="off">
+              <button id="btnSubmitPhrase" class="pixel-btn secondary-btn">SUBMIT PHRASE</button>
+            </div>
+            <div id="phraseError" class="pixel-text error-msg hidden"></div>
+          </div>
+        </div>
+
+        <div class="goal-actions">
+          <button id="btnPlayAgain" class="pill-btn">Play again</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stage 5: Final Page -->
+    <div id="finalPageModal" class="overlay hidden">
+      <div class="panel final-panel">
+        <h1 class="pixel-text final-title">MISSION COMPLETE</h1>
+        <p class="final-main-text">Congratulations, you made it to the final level.</p>
+        <p class="final-warning">Do not close this page yet.</p>
+
+        <div class="team-tag-box">
+          <span class="pixel-text tag-label">TEAM TAG:</span>
+          <span id="finalTeamTag" class="pixel-text tag-code">------</span>
+        </div>
+
+        <!-- Hidden audio element injected via JavaScript -->
+        <div id="finalAudioContainer" class="hidden-audio-wrap"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

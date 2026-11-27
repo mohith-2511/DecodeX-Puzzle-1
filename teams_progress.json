@@ -1,0 +1,18 @@
+{
+  "testteam": {
+    "team": "TestTeam",
+    "stage1_clicks_solved": false,
+    "stage1_ghost_beaten": false,
+    "stage2_solved": false,
+    "stage3_solved": false,
+    "bestScore": 0
+  },
+  "mo": {
+    "team": "mo",
+    "stage1_clicks_solved": true,
+    "stage1_ghost_beaten": true,
+    "stage2_solved": true,
+    "stage3_solved": false,
+    "bestScore": 15
+  }
+}
